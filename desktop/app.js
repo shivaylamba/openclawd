@@ -66,10 +66,30 @@ function setupEventListeners() {
   });
 
   const chatSearchInput = document.getElementById('chatSearchInput');
+  const chatSearchClear = document.getElementById('chatSearchClear');
+  const chatSearchWrapper = document.getElementById('chatSearchWrapper');
+  const chatDateRange = document.getElementById('chatDateRange');
+
+  function updateChatSearch() {
+    const filter = chatSearchInput?.value?.trim() || '';
+    const dateRange = chatDateRange?.value || null;
+    chatSearchWrapper?.classList.toggle('has-value', !!filter || !!dateRange);
+    renderChatHistory(filter, dateRange || null);
+  }
+
   if (chatSearchInput) {
-    chatSearchInput.addEventListener('input', () => {
-      renderChatHistory(chatSearchInput.value);
+    chatSearchInput.addEventListener('input', updateChatSearch);
+  }
+  if (chatSearchClear) {
+    chatSearchClear.addEventListener('click', () => {
+      chatSearchInput.value = '';
+      if (chatDateRange) chatDateRange.value = '';
+      updateChatSearch();
+      chatSearchInput.focus();
     });
+  }
+  if (chatDateRange) {
+    chatDateRange.addEventListener('change', updateChatSearch);
   }
 
   document.addEventListener('click', (e) => {

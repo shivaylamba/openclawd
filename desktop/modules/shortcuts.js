@@ -1,11 +1,25 @@
 import { state, dom } from './state.js';
 import { startNewChat } from './chat.js';
-import { toggleSidebar } from './sidebar.js';
+import { toggleSidebar, toggleLeftSidebar } from './sidebar.js';
 import { toggleVoiceInput } from './voice.js';
 
 export function initShortcuts() {
   document.addEventListener('keydown', (e) => {
     const mod = e.metaKey || e.ctrlKey;
+
+    if (mod && e.key === 'f' && !e.shiftKey) {
+      e.preventDefault();
+      const searchInput = document.getElementById('chatSearchInput');
+      if (searchInput) {
+        const leftSidebar = document.getElementById('leftSidebar');
+        if (leftSidebar?.classList.contains('collapsed')) {
+          toggleLeftSidebar();
+        }
+        searchInput.focus();
+        searchInput.select();
+      }
+      return;
+    }
 
     if (mod && e.key === 'n' && !e.shiftKey) {
       e.preventDefault();
