@@ -200,11 +200,40 @@ body {
   flex-shrink: 0;
 }
 
-.chat-history-item .chat-title {
+.chat-history-item-content {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chat-history-item .chat-title {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.chat-history-item .chat-title mark {
+  background: rgba(251, 191, 36, 0.35);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.chat-history-item .chat-match-preview {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-history-item .chat-match-preview mark {
+  background: rgba(251, 191, 36, 0.35);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
 }
 
 .chat-history-item .delete-chat-btn {
@@ -2761,6 +2790,67 @@ pre:has(.code-block-header) {
 
 .chat-search-input::placeholder {
   color: var(--text-muted);
+}
+
+.chat-search-clear {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--text-muted);
+  transition: opacity 0.15s, color 0.15s, background 0.15s;
+}
+
+.chat-search-wrapper.has-value .chat-search-clear {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chat-search-clear:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+.chat-search-wrapper.has-value .chat-search-input {
+  padding-right: 32px;
+}
+
+.chat-search-clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.chat-date-filter {
+  padding: 4px 12px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chat-date-filter select {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.chat-date-filter select:focus {
+  border-color: var(--accent-amber);
 }
 
 .settings-section.settings-card {

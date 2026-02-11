@@ -88,7 +88,41 @@ export function loadChat(chat) {
   safeSetItem('currentChatId', state.currentChatId);
 }
 
-export function renderChatHistory(filter = '') {
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightText(text, query) {
+  if (!query || !text) return escapeHtml(text || '');
+  const escaped = escapeHtml(text);
+  const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+  return escaped.replace(regex, '<mark>$1</mark>');
+}
+
+function getMessageMatchPreview(chat, filterLower, maxLen = 80) {
+  const messages = chat.messages || [];
+  for (const m of messages) {
+    const content = m.content || '';
+    const idx = content.toLowerCase().indexOf(filterLower);
+    if (idx >= 0) {
+      const start = Math.max(0, idx - 20);
+      const end = Math.min(content.length, idx + filterLower.length + 40);
+      let snippet = content.slice(start, end);
+      if (start > 0) snippet = '…' + snippet;
+      if (end < content.length) snippet = snippet + '…';
+      return snippet;
+    }
+  }
+  return null;
+}
+
+export function renderChatHistory(filter = '', dateRange = null) {
+  if (filter === '' && dateRange === null) {
+    const searchEl = document.getElementById('chatSearchInput');
+    const dateEl = document.getElementById('chatDateRange');
+    filter = searchEl?.value?.trim() || '';
+    dateRange = dateEl?.value || null;
+  }
   dom.chatHistoryList.innerHTML = '';
 
   if (state.allChats.length === 0) {
@@ -96,10 +130,23 @@ export function renderChatHistory(filter = '') {
     return;
   }
 
-  const sortedChats = [...state.allChats].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  const filterLower = filter.toLowerCase();
+  let sortedChats = [...state.allChats].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+  if (dateRange) {
+    const now = Date.now();
+    const cutoffs = { today: 86400000, week: 604800000, month: 2592000000 };
+    const cutoff = now - (cutoffs[dateRange] || Infinity);
+    sortedChats = sortedChats.filter(c => (c.updatedAt || 0) >= cutoff);
+  }
+
+  const filterLower = filter.toLowerCase().trim();
   const filteredChats = filterLower
-    ? sortedChats.filter(c => (c.title || '').toLowerCase().includes(filterLower))
+    ? sortedChats.filter(c => {
+        const titleMatch = (c.title || '').toLowerCase().includes(filterLower);
+        const msgMatch = (c.messages || []).some(m =>
+          (m.content || '').toLowerCase().includes(filterLower));
+        return titleMatch || msgMatch;
+      })
     : sortedChats;
 
   if (filteredChats.length === 0) {
@@ -110,11 +157,21 @@ export function renderChatHistory(filter = '') {
   filteredChats.forEach(chat => {
     const item = document.createElement('div');
     item.className = 'chat-history-item' + (chat.id === state.currentChatId ? ' active' : '');
+    const titleText = chat.title || 'New chat';
+    const titleHtml = filterLower ? highlightText(titleText, filterLower) : escapeHtml(titleText);
+    const previewRaw = filterLower ? getMessageMatchPreview(chat, filterLower) : null;
+    const previewHtml = previewRaw ? highlightText(previewRaw, filterLower) : '';
+    const previewEl = previewHtml
+      ? `<span class="chat-match-preview">${previewHtml}</span>`
+      : '';
     item.innerHTML = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
       </svg>
-      <span class="chat-title">${escapeHtml(chat.title || 'New chat')}</span>
+      <div class="chat-history-item-content">
+        <span class="chat-title">${titleHtml}</span>
+        ${previewEl}
+      </div>
       <button class="delete-chat-btn" title="Delete">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
